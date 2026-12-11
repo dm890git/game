@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌀 Cosmic Collector · Multi-Level Challenge</title>
+    <!-- Bootstrap 5 & Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(145deg, #0b0f1c 0%, #1a1f2e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+        .game-wrapper {
+            background: rgba(10, 15, 25, 0.8);
+            backdrop-filter: blur(8px);
+            border-radius: 40px;
+            padding: 24px 24px 20px;
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.7), 0 0 0 2px #2e3b4e inset;
+            max-width: 1000px;
+            width: fit-content;
+            margin: auto;
+        }
+        .game-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            color: #e0e9ff;
+            text-shadow: 0 2px 5px rgba(0, 150, 255, 0.5);
+            padding: 0 10px;
+        }
+        .game-header .stat-badge {
+            background: #1e2b3c;
+            border-radius: 40px;
+            padding: 8px 22px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 0 #0d121c;
+            border: 1px solid #3e5a76;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .stat-badge i {
+            color: #ffd966;
+        }
+        .level-badge {
+            background: #253b4e;
+            border-radius: 40px;
+            padding: 8px 28px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #b3e4ff;
+            box-shadow: 0 4px 0 #0a121b;
+            border: 1px solid #2e7ea0;
+        }
+        canvas {
+            display: block;
+            margin: 0 auto;
+            border-radius: 32px;
+            box-shadow: 0 0 0 4px #1e2f3f, 0 20px 30px #00000080;
+            background: #0a0e14;
+            width: 100%;
+            height: auto;
+            cursor: none;
+            transition: filter 0.2s;
+        }
+        .game-footer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 18px;
+            color: #a6c1e0;
+            padding: 0 10px;
+        }
+        .btn-neon {
+            background: transparent;
+            border: 2px solid #3e6d8c;
+            color: #cfecff;
+            border-radius: 50px;
+            padding: 10px 28px;
+            font-weight: 600;
+            transition: all 0.2s;
+            letter-spacing: 1px;
+            box-shadow: 0 0 10px #1e90ff40;
+            font-size: 1rem;
+        }
+        .btn-neon:hover {
+            background: #1e90ff20;
+            border-color: #5fa9d4;
+            color: white;
+            box-shadow: 0 0 18px #1e90ff70;
+            transform: scale(1.02);
+        }
+        .btn-neon:active {
+            transform: scale(0.97);
+        }
+        .overlay-message {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 32px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(4px);
+            color: white;
+            font-weight: 700;
+            text-align: center;
+            padding: 20px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .overlay-message.show {
+            pointer-events: auto;
+            opacity: 1;
+        }
+        .overlay-message h2 {
+            font-size: 3rem;
+            background: linear-gradient(135deg, #ffe484, #ffb347);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 20px #ffb34780;
+        }
+        .overlay-message p {
+            font-size: 1.5rem;
+            color: #d0e5ff;
+        }
+        .canvas-container {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-wrapper">
+        <!-- Header -->
+        <div class="game-header">
+            <div class="stat-badge">
+                <i class="fas fa-star"></i> <span id="scoreDisplay">0</span>
+            </div>
+            <div class="level-badge">
+                <i class="fas fa-layer-group me-2"></i>LEVEL <span id="levelDisplay">1</span>
+            </div>
+            <div class="stat-badge">
+                <i class="fas fa-heart" style="color: #ff6b6b;"></i> <span id="livesDisplay">3</span>
+            </div>
+        </div>
+
+        <!-- Canvas container with overlay -->
+        <div class="canvas-container">
+            <canvas id="gameCanvas" width="900" height="550"></canvas>
+            <div id="overlay" class="overlay-message">
+                <h2 id="overlayTitle">LEVEL 1</h2>
+                <p id="overlayText">Collect 5 stars ✦</p>
+            </div>
+        </div>
+
+        <!-- Footer controls -->
+        <div class="game-footer">
+            <button class="btn btn-neon" id="restartBtn"><i class="fas fa-rotate-right me-2"></i>RESTART</button>
+            <div style="font-size: 0.9rem; opacity: 0.8;">
+                <i class="fas fa-mouse-pointer me-1"></i> Move mouse / touch to steer
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- CANVAS SETUP ----------
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // DOM elements
+            const scoreSpan = document.getElementById('scoreDisplay');
+            const levelSpan = document.getElementById('levelDisplay');
+            const livesSpan = document.getElementById('livesDisplay');
+            const overlay = document.getElementById('overlay');
+            const overlayTitle = document.getElementById('overlayTitle');
+            const overlayText = document.getElementById('overlayText');
+            const restartBtn = document.getElementById('restartBtn');
+
+            // ---------- GAME STATE ----------
+            let gameActive = false;
+            let score = 0;
+            let lives = 3;
+            let level = 1;
+            let starsCollected = 0;        // stars collected in current level
+            let starsNeeded = 5;            // stars needed to advance
+
+            // Player (ship)
+            const player = {
+                x: canvas.width / 2,
+                y: canvas.height / 2,
+                radius: 16,
+                speed: 5,
+                color: '#4dd0ff',
+                glow: '#1e90ff'
+            };
+
+            // Arrays for game objects
+            let stars = [];          // { x, y, radius, speed, color, active }
+            let asteroids = [];      // { x, y, radius, speed, color, vx, vy }
+
+            // Mouse / touch target
+            let targetX = player.x;
+            let targetY = player.y;
+
+            // Animation frame ID
+            let animationId = null;
+
+            // ---------- HELPER FUNCTIONS ----------
+            function random(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            // Update UI counters
+            function updateUI() {
+                scoreSpan.textContent = score;
+                levelSpan.textContent = level;
+                livesSpan.textContent = lives;
+            }
+
+            // Show overlay message for a short time (or persistent)
+            function showOverlay(title, text, autoHide = true, duration = 1800) {
+                overlayTitle.textContent = title;
+                overlayText.textContent = text;
+                overlay.classList.add('show');
+                if (autoHide) {
+                    setTimeout(() => {
+                        overlay.classList.remove('show');
+                    }, duration);
+                }
+            }
+
+            function hideOverlay() {
+                overlay.classList.remove('show');
+            }
+
+            // ---------- INITIALIZE / RESET LEVEL ----------
+            function initLevel(keepScore = true) {
+                if (!keepScore) {
+                    score = 0;
+                    level = 1;
+                    lives = 3;
+                }
+                starsCollected = 0;
+                // stars needed grows with level
+                starsNeeded = 4 + level * 2;  // level1: 6, level2: 8, level3: 10 ...
+                if (starsNeeded > 20) starsNeeded = 20;
+
+                // Clear arrays
+                stars = [];
+                asteroids = [];
+
+                // Create stars (collectibles) – more stars than needed to give freedom
+                const starCount = Math.min(8 + level * 2, 24);
+                for (let i = 0; i < starCount; i++) {
+                    stars.push({
+                        x: random(50, canvas.width - 50),
+                        y: random(50, canvas.height - 50),
+                        radius: random(8, 12),
+                        speed: 0.3 + level * 0.1,
+                        color: `hsl(${random(40, 60)}, 95%, 65%)`, // gold/yellow
+                        active: true
+                    });
+                }
+
+                // Create asteroids (obstacles) – more and faster with level
+                const asteroidCount = Math.min(3 + level * 2, 16);
+                for (let i = 0; i < asteroidCount; i++) {
+                    const radius = random(18, 30);
+                    asteroids.push({
+                        x: random(radius, canvas.width - radius),
+                        y: random(radius, canvas.height - radius),
+                        radius: radius,
+                        vx: random(-0.8, 0.8) * (1 + level * 0.2),
+                        vy: random(-0.8, 0.8) * (1 + level * 0.2),
+                        color: `hsl(${random(0, 20)}, 70%, 55%)` // reddish
+                    });
+                }
+
+                // Reset player position & target
+                player.x = canvas.width / 2;
+                player.y = canvas.height / 2;
+                targetX = player.x;
+                targetY = player.y;
+
+                // Update UI
+                updateUI();
+                hideOverlay();
+                gameActive = true;
+
+                // Show level start message
+                showOverlay(`LEVEL ${level}`, `Collect ${starsNeeded} stars ✦`, true, 1600);
+            }
+
+            // ---------- GAME LOGIC UPDATE ----------
+            function updateGame() {
+                if (!gameActive) return;
+
+                // --- 1. Move player smoothly toward target (mouse/touch) ---
+                const dx = targetX - player.x;
+                const dy = targetY - player.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist > 1) {
+                    const move = Math.min(player.speed, dist);
+                    player.x += (dx / dist) * move;
+                    player.y += (dy / dist) * move;
+                }
+
+                // Clamp player within canvas (with radius margin)
+                player.x = Math.max(player.radius, Math.min(canvas.width - player.radius, player.x));
+                player.y = Math.max(player.radius, Math.min(canvas.height - player.radius, player.y));
+
+                // --- 2. Update stars (bobbing / rotation effect, but we keep simple) ---
+                // No movement needed, but we keep them static with a small pulse (optional)
+
+                // --- 3. Update asteroids (movement + bounce) ---
+                for (let ast of asteroids) {
+                    ast.x += ast.vx;
+                    ast.y += ast.vy;
+
+                    // Bounce off walls
+                    if (ast.x - ast.radius < 0) { ast.x = ast.radius; ast.vx *= -1; }
+                    if (ast.x + ast.radius > canvas.width) { ast.x = canvas.width - ast.radius; ast.vx *= -1; }
+                    if (ast.y - ast.radius < 0) { ast.y = ast.radius; ast.vy *= -1; }
+                    if (ast.y + ast.radius > canvas.height) { ast.y = canvas.height - ast.radius; ast.vy *= -1; }
+                }
+
+                // --- 4. Collision: player vs stars (collect) ---
+                for (let i = stars.length - 1; i >= 0; i--) {
+                    const star = stars[i];
+                    if (!star.active) continue;
+                    const d = Math.hypot(player.x - star.x, player.y - star.y);
+                    if (d < player.radius + star.radius) {
+                        // collect
+                        star.active = false;
+                        stars.splice(i, 1);
+                        score += 10;
+                        starsCollected++;
+                        updateUI();
+
+                        // Check if level up condition met
+                        if (starsCollected >= starsNeeded) {
+                            levelUp();
+                            return; // level up reinitializes, exit update
+                        }
+                    }
+                }
+
+                // --- 5. Collision: player vs asteroids (lose life) ---
+                for (let i = asteroids.length - 1; i >= 0; i--) {
+                    const ast = asteroids[i];
+                    const d = Math.hypot(player.x - ast.x, player.y - ast.y);
+                    if (d < player.radius + ast.radius) {
+                        // damage
+                        lives--;
+                        updateUI();
+                        if (lives <= 0) {
+                            gameOver();
+                            return;
+                        } else {
+                            // brief invincibility flash + reset position? We'll just show a red flash and push player back
+                            // To avoid immediate repeat, teleport player to center and reset asteroids? 
+                            // Simple: reset player position to center and show overlay
+                            player.x = canvas.width / 2;
+                            player.y = canvas.height / 2;
+                            targetX = player.x;
+                            targetY = player.y;
+                            // Show damage message
+                            showOverlay('💥 HIT!', `Lives left: ${lives}`, true, 800);
+                            // Push asteroid away to avoid instant re-hit
+                            ast.vx *= -1.2;
+                            ast.vy *= -1.2;
+                            // add a little offset
+                            ast.x += ast.vx * 10;
+                            ast.y += ast.vy * 10;
+                            break; // only one hit per frame
+                        }
+                    }
+                }
+            }
+
+            // ---------- LEVEL UP ----------
+            function levelUp() {
+                gameActive = false;
+                level++;
+                updateUI();
+
+                // Show level complete overlay
+                showOverlay(`✨ LEVEL ${level-1} COMPLETE ✨`, `Get ready for level ${level}`, true, 1400);
+
+                // Wait a moment, then init next level
+                setTimeout(() => {
+                    if (lives <= 0) {
+                        gameOver();
+                    } else {
+                        // Slight score bonus for completing level
+                        score += 20;
+                        updateUI();
+                        initLevel(true);
+                    }
+                }, 1200);
+            }
+
+            // ---------- GAME OVER ----------
+            function gameOver() {
+                gameActive = false;
+                showOverlay('💀 GAME OVER 💀', `Final score: ${score}  |  Level reached: ${level}`, false, 0);
+                // overlay stays visible; restart button is available
+            }
+
+            // ---------- DRAWING ----------
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                // subtle starfield background (static decorative)
+                ctx.fillStyle = '#0a0e14';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // draw tiny background stars (decorative)
+                ctx.shadowBlur = 0;
+                for (let i = 0; i < 80; i++) {
+                    if (i % 2 === 0) continue; // lazy random
+                    // use deterministic pseudo-random based on fixed pattern
+                    const x = (i * 37) % canvas.width;
+                    const y = (i * 73) % canvas.height;
+                    ctx.fillStyle = `rgba(255, 255, 255, ${0.2 + Math.sin(i) * 0.1})`;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 1.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Draw stars (collectibles) with glow
+                ctx.shadowColor = '#ffb347';
+                ctx.shadowBlur = 15;
+                for (let star of stars) {
+                    if (!star.active) continue;
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = star.color;
+                    ctx.fill();
+                    // inner shine
+                    ctx.shadowBlur = 20;
+                    ctx.beginPath();
+                    ctx.arc(star.x - 2, star.y - 2, star.radius * 0.4, 0, Math.PI * 2);
+                    ctx.fillStyle = '#fff9c4';
+                    ctx.fill();
+                }
+
+                // Draw asteroids (with glow / rough texture)
+                ctx.shadowColor = '#ff4d4d';
+                ctx.shadowBlur = 18;
+                for (let ast of asteroids) {
+                    ctx.beginPath();
+                    ctx.arc(ast.x, ast.y, ast.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = ast.color;
+                    ctx.fill();
+                    // crater effect
+                    ctx.shadowBlur = 10;
+                    ctx.beginPath();
+                    ctx.arc(ast.x - 4, ast.y - 3, ast.radius * 0.25, 0, Math.PI * 2);
+                    ctx.fillStyle = '#3a2a1a';
+                    ctx.fill();
+                }
+
+                // Draw player (ship) with glow
+                ctx.shadowColor = '#1e90ff';
+                ctx.shadowBlur = 28;
+                ctx.beginPath();
+                ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+                ctx.fillStyle = player.color;
+                ctx.fill();
+                // inner core
+                ctx.shadowBlur = 20;
+                ctx.beginPath();
+                ctx.arc(player.x - 3, player.y - 3, player.radius * 0.4, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+                // small thruster effect (if moving)
+                // reset shadow
+                ctx.shadowBlur = 0;
+                ctx.shadowColor = 'transparent';
+            }
+
+            // ---------- GAME LOOP ----------
+            function gameLoop() {
+                updateGame();
+                draw();
+                animationId = requestAnimationFrame(gameLoop);
+            }
+
+            // ---------- EVENT LISTENERS ----------
+            function handleMove(e) {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;   // canvas physical size / CSS size
+                const scaleY = canvas.height / rect.height;
+
+                let clientX, clientY;
+
+                if (e.touches) {
+                    // touch event
+                    clientX = e.touches[0].clientX;
+                    clientY = e.touches[0].clientY;
+                    e.preventDefault(); // prevent scrolling
+                } else {
+                    clientX = e.clientX;
+                    clientY = e.clientY;
+                }
+
+                // Calculate canvas coordinates
+                const canvasX = (clientX - rect.left) * scaleX;
+                const canvasY = (clientY - rect.top) * scaleY;
+
+                // clamp to canvas area
+                targetX = Math.max(player.radius, Math.min(canvas.width - player.radius, canvasX));
+                targetY = Math.max(player.radius, Math.min(canvas.height - player.radius, canvasY));
+            }
+
+            // ---------- INIT GAME ----------
+            function startGame() {
+                // Cancel any ongoing animation
+                if (animationId) {
+                    cancelAnimationFrame(animationId);
+                }
+                // Reset state
+                score = 0;
+                level = 1;
+                lives = 3;
+                gameActive = false;
+                updateUI();
+                initLevel(false);   // false = reset score & lives
+
+                // Start the loop
+                gameLoop();
+            }
+
+            // ---------- RESTART ----------
+            restartBtn.addEventListener('click', () => {
+                if (animationId) {
+                    cancelAnimationFrame(animationId);
+                }
+                startGame();
+            });
+
+            // Mouse move
+            canvas.addEventListener('mousemove', handleMove);
+            // Touch events
+            canvas.addEventListener('touchmove', handleMove, { passive: false });
+            canvas.addEventListener('touchstart', handleMove, { passive: false });
+
+            // Prevent context menu on canvas (right-click)
+            canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+            // Start the game for the first time
+            startGame();
+
+            // Also handle window resize? Not needed for fixed canvas, but we keep it.
+        })();
+    </script>
+</body>
+</html>
