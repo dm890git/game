@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌈 Color Fun - Class 2 Learning Game</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Comic Sans MS', 'Arial Rounded MT Bold', sans-serif;
+  }
+
+  body {
+    background: linear-gradient(135deg, #ff9a9e, #fad0c4, #a1c4fd, #c2e9fb);
+    background-size: 400% 400%;
+    animation: bgMove 12s ease infinite;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+  }
+
+  @keyframes bgMove {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  .game-container {
+    background: #fff;
+    border-radius: 25px;
+    padding: 25px;
+    max-width: 700px;
+    width: 100%;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+    text-align: center;
+  }
+
+  h1 {
+    color: #ff6b6b;
+    font-size: 28px;
+    margin-bottom: 5px;
+    text-shadow: 2px 2px 0 #ffe66d;
+  }
+
+  .subtitle {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 15px;
+  }
+
+  /* Score & Progress Bar */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f0f4ff;
+    border-radius: 15px;
+    padding: 10px 15px;
+    margin-bottom: 15px;
+  }
+
+  .score-box {
+    font-size: 18px;
+    font-weight: bold;
+    color: #4a4a8a;
+  }
+
+  .score-box span {
+    color: #ff6b6b;
+    font-size: 22px;
+  }
+
+  .progress {
+    flex: 1;
+    height: 14px;
+    background: #ddd;
+    border-radius: 10px;
+    margin: 0 15px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ffd93d, #6bcb77);
+    border-radius: 10px;
+    transition: width 0.4s ease;
+  }
+
+  /* Menu */
+  .menu {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+  }
+
+  .menu-btn {
+    padding: 18px;
+    border: none;
+    border-radius: 15px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.2);
+  }
+
+  .menu-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 0 rgba(0,0,0,0.2); }
+  .menu-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.2); }
+
+  #btn1 { background: #ff6b6b; }
+  #btn2 { background: #4d96ff; }
+  #btn3 { background: #6bcb77; }
+
+  /* Game Area */
+  .game-area { display: none; }
+  .game-area.active { display: block; }
+
+  .question {
+    font-size: 20px;
+    color: #333;
+    margin: 15px 0;
+    font-weight: bold;
+  }
+
+  .question .target-color {
+    display: inline-block;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    border: 4px solid #333;
+    vertical-align: middle;
+    margin: 0 8px;
+  }
+
+  /* Color Options Grid */
+  .options {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+  }
+
+  .color-option {
+    aspect-ratio: 1;
+    border-radius: 15px;
+    border: 4px solid #fff;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.6);
+  }
+
+  .color-option:hover { transform: scale(1.08); }
+  .color-option.correct {
+    animation: correctPop 0.5s;
+    border-color: #00b894;
+    box-shadow: 0 0 0 6px #00b894;
+  }
+  .color-option.wrong {
+    animation: wrongShake 0.5s;
+    border-color: #d63031;
+    box-shadow: 0 0 0 6px #d63031;
+  }
+
+  @keyframes correctPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.25); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes wrongShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+
+  /* Mixing Game */
+  .mix-area {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+  }
+
+  .mix-circle {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    border: 4px solid #333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: bold;
+    color: #333;
+    background: #fff;
+  }
+
+  .mix-result {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    border: 5px dashed #333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f0f0f0;
+    transition: background 0.4s;
+  }
+
+  .mix-options {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+  }
+
+  .mix-option {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    border: 4px solid #fff;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    transition: transform 0.15s;
+  }
+  .mix-option:hover { transform: scale(1.1); }
+
+  /* Feedback */
+  .feedback {
+    font-size: 22px;
+    font-weight: bold;
+    height: 30px;
+    margin: 10px 0;
+  }
+
+  .feedback.good { color: #00b894; }
+  .feedback.bad { color: #d63031; }
+
+  /* Back Button */
+  .back-btn {
+    margin-top: 15px;
+    padding: 10px 25px;
+    background: #4a4a8a;
+    color: #fff;
+    border: none;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .back-btn:hover { background: #333366; }
+
+  /* Confetti */
+  .confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    background: #ff6b6b;
+    top: -10px;
+    z-index: 1000;
+    animation: fall 3s linear forwards;
+  }
+
+  @keyframes fall {
+    to { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  @media (max-width: 500px) {
+    h1 { font-size: 22px; }
+    .options { grid-template-columns: repeat(2, 1fr); }
+    .question { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game-container">
+  <h1>🌈 Color Fun Game</h1>
+  <p class="subtitle">Class 2 • Learn Colors the Fun Way!</p>
+
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="score-box">⭐ Score: <span id="score">0</span></div>
+    <div class="progress"><div class="progress-fill" id="progressBar"></div></div>
+    <div class="score-box">🎯 <span id="level">0</span>/10</div>
+  </div>
+
+  <!-- Main Menu -->
+  <div class="menu" id="menu">
+    <button class="menu-btn" id="btn1" onclick="startGame(1)">🎨 Match the Color</button>
+    <button class="menu-btn" id="btn2" onclick="startGame(2)">📝 Color Names</button>
+    <button class="menu-btn" id="btn3" onclick="startGame(3)">🧪 Mix Colors</button>
+  </div>
+
+  <!-- Game 1: Match the Color -->
+  <div class="game-area" id="game1">
+    <p class="question">
+      Click the matching color:
+      <span class="target-color" id="targetColor"></span>
+    </p>
+    <div class="options" id="colorOptions"></div>
+    <div class="feedback" id="feedback1"></div>
+    <button class="back-btn" onclick="goBack()">⬅ Back to Menu</button>
+  </div>
+
+  <!-- Game 2: Color Names -->
+  <div class="game-area" id="game2">
+    <p class="question" id="question2">What color is this?</p>
+    <div class="options" id="nameOptions"></div>
+    <div class="feedback" id="feedback2"></div>
+    <button class="back-btn" onclick="goBack()">⬅ Back to Menu</button>
+  </div>
+
+  <!-- Game 3: Mix Colors -->
+  <div class="game-area" id="game3">
+    <p class="question">Mix these colors:</p>
+    <div class="mix-area">
+      <div class="mix-circle" id="mix1">?</div>
+      <div style="font-size:30px;">➕</div>
+      <div class="mix-circle" id="mix2">?</div>
+      <div style="font-size:30px;">🟰</div>
+      <div class="mix-result" id="mixResult"></div>
+    </div>
+    <p class="question" style="font-size:16px;">Choose the result color:</p>
+    <div class="mix-options" id="mixOptions"></div>
+    <div class="feedback" id="feedback3"></div>
+    <button class="back-btn" onclick="goBack()">⬅ Back to Menu</button>
+  </div>
+</div>
+
+<script>
+  /* ============================================
+     DATA: Color names and hex codes
+     ============================================ */
+  const COLORS = [
+    { name: "Red",    hex: "#e63946" },
+    { name: "Blue",   hex: "#4361ee" },
+    { name: "Yellow", hex: "#ffd60a" },
+    { name: "Green",  hex: "#2a9d8f" },
+    { name: "Orange", hex: "#f77f00" },
+    { name: "Purple", hex: "#9d4edd" },
+    { name: "Pink",   hex: "#ff70a6" },
+    { name: "Brown",  hex: "#8d5524" }
+  ];
+
+  // Color mixing recipes
+  const MIX_RECIPES = [
+    { a: "Red",    b: "Blue",   result: "Purple" },
+    { a: "Red",    b: "Yellow", result: "Orange" },
+    { a: "Blue",   b: "Yellow", result: "Green" },
+    { a: "Red",    b: "White",  result: "Pink"   },
+    { a: "Black",  b: "White",  result: "Gray"   }
+  ];
+
+  const EXTRA_COLORS = {
+    White: "#ffffff",
+    Black: "#222222",
+    Gray:  "#888888"
+  };
+
+  /* ============================================
+     GAME STATE
+     ============================================ */
+  let score = 0;
+  let level = 0;
+  const MAX_LEVEL = 10;
+  let currentGame = 0;
+  let currentAnswer = "";
+  let answerLocked = false;
+
+  /* ============================================
+     DOM REFERENCES
+     ============================================ */
+  const scoreEl   = document.getElementById("score");
+  const levelEl   = document.getElementById("level");
+  const progressEl = document.getElementById("progressBar");
+  const menuEl    = document.getElementById("menu");
+
+  /* ============================================
+     UTILITIES
+     ============================================ */
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function updateUI() {
+    scoreEl.textContent = score;
+    levelEl.textContent = level;
+    progressEl.style.width = (level / MAX_LEVEL) * 100 + "%";
+  }
+
+  function showFeedback(id, text, ok) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = "feedback " + (ok ? "good" : "bad");
+    setTimeout(() => { el.textContent = ""; }, 1200);
+  }
+
+  function celebrate() {
+    const colors = ["#ff6b6b", "#ffd93d", "#6bcb77", "#4d96ff", "#9d4edd"];
+    for (let i = 0; i < 40; i++) {
+      const c = document.createElement("div");
+      c.className = "confetti";
+      c.style.left = Math.random() * 100 + "vw";
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      c.style.animationDelay = Math.random() * 0.5 + "s";
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3500);
+    }
+  }
+
+  /* ============================================
+     START / STOP GAMES
+     ============================================ */
+  function startGame(gameNum) {
+    currentGame = gameNum;
+    score = 0;
+    level = 0;
+    updateUI();
+    menuEl.style.display = "none";
+    document.querySelectorAll(".game-area").forEach(g => g.classList.remove("active"));
+    document.getElementById("game" + gameNum).classList.add("active");
+
+    if (gameNum === 1) nextGame1();
+    if (gameNum === 2) nextGame2();
+    if (gameNum === 3) nextGame3();
+  }
+
+  function goBack() {
+    menuEl.style.display = "grid";
+    document.querySelectorAll(".game-area").forEach(g => g.classList.remove("active"));
+  }
+
+  /* ============================================
+     GAME 1 — MATCH THE COLOR
+     ============================================ */
+  function nextGame1() {
+    if (level >= MAX_LEVEL) return finishGame();
+    answerLocked = false;
+    document.getElementById("feedback1").textContent = "";
+
+    const target = COLORS[Math.floor(Math.random() * COLORS.length)];
+    currentAnswer = target.name;
+
+    document.getElementById("targetColor").style.background = target.hex;
+
+    // Pick 4 random options including the target
+    const others = shuffle(COLORS.filter(c => c.name !== target.name)).slice(0, 3);
+    const options = shuffle([target, ...others]);
+
+    const box = document.getElementById("colorOptions");
+    box.innerHTML = "";
+    options.forEach(opt => {
+      const div = document.createElement("div");
+      div.className = "color-option";
+      div.style.background = opt.hex;
+      div.textContent = opt.name;
+      div.onclick = () => handleAnswer1(div, opt.name);
+      box.appendChild(div);
+    });
+  }
+
+  function handleAnswer1(el, name) {
+    if (answerLocked) return;
+    answerLocked = true;
+
+    if (name === currentAnswer) {
+      el.classList.add("correct");
+      score += 10;
+      level++;
+      showFeedback("feedback1", "🎉 Correct!", true);
+      updateUI();
+      setTimeout(() => {
+        if (level >= MAX_LEVEL) finishGame();
+        else nextGame1();
+      }, 900);
+    } else {
+      el.classList.add("wrong");
+      showFeedback("feedback1", "❌ Try again!", false);
+      setTimeout(() => {
+        el.classList.remove("wrong");
+        answerLocked = false;
+      }, 700);
+    }
+  }
+
+  /* ============================================
+     GAME 2 — COLOR NAMES
+     ============================================ */
+  function nextGame2() {
+    if (level >= MAX_LEVEL) return finishGame();
+    answerLocked = false;
+    document.getElementById("feedback2").textContent = "";
+
+    const target = COLORS[Math.floor(Math.random() * COLORS.length)];
+    currentAnswer = target.name;
+
+    const q = document.getElementById("question2");
+    q.innerHTML = `What color is this? <span class="target-color" style="background:${target.hex};"></span>`;
+
+    const others = shuffle(COLORS.filter(c => c.name !== target.name)).slice(0, 3);
+    const options = shuffle([target, ...others]);
+
+    const box = document.getElementById("nameOptions");
+    box.innerHTML = "";
+    options.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.className = "menu-btn";
+      btn.style.background = "#4d96ff";
+      btn.style.padding = "15px";
+      btn.textContent = opt.name;
+      btn.onclick = () => handleAnswer2(btn, opt.name);
+      box.appendChild(btn);
+    });
+  }
+
+  function handleAnswer2(el, name) {
+    if (answerLocked) return;
+    answerLocked = true;
+
+    if (name === currentAnswer) {
+      el.style.background = "#00b894";
+      score += 10;
+      level++;
+      showFeedback("feedback2", "🌟 Well done!", true);
+      updateUI();
+      setTimeout(() => {
+        if (level >= MAX_LEVEL) finishGame();
+        else nextGame2();
+      }, 900);
+    } else {
+      el.style.background = "#d63031";
+      showFeedback("feedback2", "❌ Not quite!", false);
+      setTimeout(() => {
+        el.style.background = "#4d96ff";
+        answerLocked = false;
+      }, 700);
+    }
+  }
+
+  /* ============================================
+     GAME 3 — MIX COLORS
+     ============================================ */
+  function nextGame3() {
+    if (level >= MAX_LEVEL) return finishGame();
+    answerLocked = false;
+    document.getElementById("feedback3").textContent = "";
+
+    const recipe = MIX_RECIPES[Math.floor(Math.random() * MIX_RECIPES.length)];
+    currentAnswer = recipe.result;
+
+    const getHex = (name) => {
+      const c = COLORS.find(x => x.name === name);
+      return c ? c.hex : EXTRA_COLORS[name];
+    };
+
+    document.getElementById("mix1").style.background = getHex(recipe.a);
+    document.getElementById("mix2").style.background = getHex(recipe.b);
+    document.getElementById("mixResult").style.background = "#f0f0f0";
+
+    // Options: correct result + 3 distractors
+    const allResults = [...new Set(MIX_RECIPES.map(r => r.result))];
+    const distractors = shuffle(allResults.filter(r => r !== recipe.result)).slice(0, 3);
+    const options = shuffle([recipe.result, ...distractors]);
+
+    const box = document.getElementById("mixOptions");
+    box.innerHTML = "";
+    options.forEach(name => {
+      const div = document.createElement("div");
+      div.className = "mix-option";
+      div.style.background = getHex(name);
+      div.title = name;
+      div.onclick = () => handleAnswer3(div, name);
+      box.appendChild(div);
+    });
+  }
+
+  function handleAnswer3(el, name) {
+    if (answerLocked) return;
+    answerLocked = true;
+
+    if (name === currentAnswer) {
+      document.getElementById("mixResult").style.background = el.style.background;
+      score += 10;
+      level++;
+      showFeedback("feedback3", "🎨 Great mixing!", true);
+      updateUI();
+      setTimeout(() => {
+        if (level >= MAX_LEVEL) finishGame();
+        else nextGame3();
+      }, 900);
+    } else {
+      el.style.borderColor = "#d63031";
+      showFeedback("feedback3", "❌ Try again!", false);
+      setTimeout(() => {
+        el.style.borderColor = "#fff";
+        answerLocked = false;
+      }, 700);
+    }
+  }
+
+  /* ============================================
+     FINISH GAME
+     ============================================ */
+  function finishGame() {
+    celebrate();
+    const container = document.querySelector(".game-container");
+    const area = document.getElementById("game" + currentGame);
+    area.innerHTML = `
+      <h2 style="color:#6bcb77; margin:20px 0;">🎉 You Did It! 🎉</h2>
+      <p style="font-size:22px; margin:10px 0;">Final Score: <b style="color:#ff6b6b;">${score}</b></p>
+      <p style="font-size:18px; color:#666;">You are a Color Champion! 🏆</p>
+      <button class="back-btn" onclick="location.reload()">🔄 Play Again</button>
+    `;
+  }
+</script>
+</body>
+</html>
